@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>ScreenMirror - Phone</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+        color: #fff;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .container {
+        padding: 15px;
+        min-height: 100vh;
+      }
+
+      header {
+        text-align: center;
+        padding: 15px 0;
+        margin-bottom: 20px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: 5px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .tagline {
+        font-size: 1rem;
+        opacity: 0.9;
+      }
+
+      .device-info {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 15px;
+        margin: 15px 0;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin: 20px 0;
+      }
+
+      .control-btn {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 12px 15px;
+        border-radius: 50px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+      }
+
+      .control-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-2px);
+      }
+
+      .control-btn.active {
+        background: rgba(231, 76, 60, 0.7);
+      }
+
+      .video-section {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        margin: 25px 0;
+      }
+
+      .video-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+      }
+
+      .card-title i {
+        color: #4dabf7;
+      }
+
+      video {
+        width: 100%;
+        height: 250px;
+        object-fit: contain;
+        background: #000;
+        border-radius: 10px;
+        margin-bottom: 15px;
+      }
+
+      .video-label {
+        text-align: center;
+        font-weight: 500;
+        padding: 8px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+      }
+
+      .status {
+        background: rgba(255, 215, 0, 0.2);
+        border-radius: 10px;
+        padding: 15px;
+        margin: 20px 0;
+        text-align: center;
+        border: 1px solid rgba(255, 215, 0, 0.3);
+      }
+
+      .instructions {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 20px;
+        margin: 25px 0;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        display: none;
+      }
+
+      .instructions h2 {
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      ol {
+        padding-left: 20px;
+      }
+
+      li {
+        margin-bottom: 12px;
+        line-height: 1.5;
+      }
+
+      .toggle-instructions {
+        background: rgba(52, 152, 219, 0.3);
+        border: none;
+        color: white;
+        padding: 12px;
+        border-radius: 50px;
+        cursor: pointer;
+        width: 100%;
+        font-size: 1rem;
+        margin: 15px 0;
+        backdrop-filter: blur(5px);
+      }
+
+      footer {
+        text-align: center;
+        padding: 20px;
+        margin-top: 30px;
+        opacity: 0.7;
+        position: relative;
+      }
+
+      .creator {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        margin-top: 10px;
+      }
+
+      .creator a {
+        color: #4dabf7;
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      .creator a:hover {
+        color: #fff;
+        text-decoration: underline;
+      }
+
+      /* Fullscreen styles */
+      .fullscreen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1000;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .fullscreen .video-card {
+        flex: 1;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0;
+        margin: 0;
+      }
+
+      .fullscreen video {
+        height: 100vh;
+        width: 100vw;
+        object-fit: contain;
+        border-radius: 0;
+        margin: 0;
+      }
+
+      .fullscreen .video-label,
+      .fullscreen .card-title,
+      .fullscreen .controls,
+      .fullscreen header,
+      .fullscreen .device-info,
+      .fullscreen .status,
+      .fullscreen .toggle-instructions,
+      .fullscreen .instructions,
+      .fullscreen footer {
+        display: none !important;
+      }
+
+      .exit-fullscreen-btn {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1001;
+        background: rgba(231, 76, 60, 0.9);
+        color: white;
+        border: 2px solid white;
+        padding: 15px 20px;
+        border-radius: 50px;
+        cursor: pointer;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .exit-fullscreen-btn:hover {
+        background: rgba(231, 76, 60, 1);
+        transform: scale(1.05);
+      }
+
+      /* Hide exit button when not in fullscreen */
+      .exit-fullscreen-btn:not(.fullscreen-active) {
+        display: none;
+      }
+
+      /* Rotation classes */
+      .rotate-90 video {
+        transform: rotate(90deg);
+      }
+
+      .rotate-180 video {
+        transform: rotate(180deg);
+      }
+
+      .rotate-270 video {
+        transform: rotate(270deg);
+      }
+
+      @media (max-width: 480px) {
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        video {
+          height: 200px;
+        }
+
+        .control-btn {
+          padding: 10px 12px;
+          font-size: 0.8rem;
+        }
+
+        .exit-fullscreen-btn {
+          padding: 12px 16px;
+          font-size: 1rem;
+        }
+
+        .creator {
+          text-align: center;
+          margin-top: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="container">
+      <header>
+        <h1><i class="fas fa-mobile-alt"></i> ScreenMirror</h1>
+        <div class="tagline">View Screens from Any Device</div>
+      </header>
+
+      <div class="device-info">
+        <h2><i class="fas fa-mobile"></i> Phone Mode</h2>
+        <p>View shared screens from laptops and other devices</p>
+      </div>
+
+      <div class="controls">
+        <button class="control-btn" onclick="toggleFullscreen()">
+          <i class="fas fa-expand"></i> Fullscreen
+        </button>
+        <button class="control-btn" onclick="rotateVideo(0)">
+          <i class="fas fa-redo"></i> 0°
+        </button>
+        <button class="control-btn" onclick="rotateVideo(90)">
+          <i class="fas fa-redo"></i> 90°
+        </button>
+        <button class="control-btn" onclick="rotateVideo(180)">
+          <i class="fas fa-redo"></i> 180°
+        </button>
+        <button class="control-btn" onclick="rotateVideo(270)">
+          <i class="fas fa-redo"></i> 270°
+        </button>
+      </div>
+
+      <button class="toggle-instructions" onclick="toggleInstructions()">
+        <i class="fas fa-info-circle"></i> Show Instructions
+      </button>
+
+      <div class="status" id="connectionStatus">
+        <i class="fas fa-circle-notch fa-spin"></i> Connecting to screen
+        share...
+      </div>
+
+      <div class="video-section">
+        <div class="video-card">
+          <div class="card-title">
+            <i class="fas fa-desktop"></i>
+            <h3>Shared Screen</h3>
+          </div>
+          <video id="remoteVideo" autoplay playsinline></video>
+          <div class="video-label">Laptop Screen</div>
+        </div>
+      </div>
+
+      <div class="instructions" id="instructions">
+        <h2><i class="fas fa-info-circle"></i> How to Use</h2>
+        <ol>
+          <li>Open <strong>laptop.html</strong> on your computer</li>
+          <li>Open this page on your mobile device</li>
+          <li>On laptop, select screen to share when prompted</li>
+          <li>Just view the shared screen</li>
+          <li>Use controls to rotate or fullscreen the view</li>
+          <li>Scroll up/down to navigate the interface</li>
+        </ol>
+      </div>
+
+      <footer>
+        <p>ScreenMirror &copy; 2023 | Seamless Cross-Device Screen Sharing</p>
+        <div class="creator">
+          Built by
+          <a href="https://github.com/prabeshsubedi120" target="_blank"
+            >Prabesh Subedi</a
+          >
+        </div>
+      </footer>
+    </div>
+
+    <!-- Exit fullscreen button (initially hidden) -->
+    <button
+      class="exit-fullscreen-btn"
+      onclick="toggleFullscreen()"
+      title="Exit Fullscreen"
+    >
+      <i class="fas fa-times"></i>
+    </button>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="client.js"></script>
+    <script>
+      let isFullscreen = false;
+      let currentRotation = 0;
+
+      // Initialize as phone
+      window.addEventListener("load", () => {
+        init(false);
+      });
+
+      function toggleInstructions() {
+        const instructions = document.getElementById("instructions");
+        const button = document.querySelector(".toggle-instructions");
+
+        if (instructions.style.display === "block") {
+          instructions.style.display = "none";
+          button.innerHTML =
+            '<i class="fas fa-info-circle"></i> Show Instructions';
+        } else {
+          instructions.style.display = "block";
+          button.innerHTML =
+            '<i class="fas fa-info-circle"></i> Hide Instructions';
+        }
+      }
+
+      function toggleFullscreen() {
+        const container = document.getElementById("container");
+        const exitBtn = document.querySelector(".exit-fullscreen-btn");
+
+        if (!isFullscreen) {
+          container.classList.add("fullscreen");
+          exitBtn.classList.add("fullscreen-active");
+          isFullscreen = true;
+        } else {
+          container.classList.remove("fullscreen");
+          exitBtn.classList.remove("fullscreen-active");
+          isFullscreen = false;
+        }
+      }
+
+      function rotateVideo(degrees) {
+        const container = document.getElementById("container");
+        currentRotation = degrees;
+
+        // Remove all rotation classes
+        container.classList.remove(
+          "rotate-0",
+          "rotate-90",
+          "rotate-180",
+          "rotate-270"
+        );
+
+        // Add the selected rotation class
+        if (degrees !== 0) {
+          container.classList.add(`rotate-${degrees}`);
+        }
+
+        // Update button states
+        document.querySelectorAll(".control-btn").forEach((btn, index) => {
+          if (index >= 2) {
+            // Rotation buttons
+            btn.classList.remove("active");
+          }
+        });
+
+        if (degrees === 90)
+          document
+            .querySelector(".control-btn:nth-child(3)")
+            .classList.add("active");
+        if (degrees === 180)
+          document
+            .querySelector(".control-btn:nth-child(4)")
+            .classList.add("active");
+        if (degrees === 270)
+          document
+            .querySelector(".control-btn:nth-child(5)")
+            .classList.add("active");
+      }
+
+      // Handle orientation change
+      window.addEventListener("orientationchange", function () {
+        setTimeout(() => {
+          // Reapply rotation after orientation change
+          rotateVideo(currentRotation);
+        }, 100);
+      });
+    </script>
+  </body>
+</html>
